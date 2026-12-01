@@ -109,6 +109,48 @@ class PatientProfile extends Model
     }
 
     /**
+     * Onboarding steps that have a saved record, in order.
+     *
+     * Missing numbers have not been saved. Step 4 counts only when at least one medicine is saved.
+     *
+     * @return list<int>
+     */
+    public function completedSteps(): array
+    {
+        $steps = [1];
+
+        if ($this->homeVisit !== null) {
+            $steps[] = 2;
+        }
+
+        if ($this->medicalInformation !== null) {
+            $steps[] = 3;
+        }
+
+        if ($this->medications->isNotEmpty()) {
+            $steps[] = 4;
+        }
+
+        if ($this->emergencyContact !== null) {
+            $steps[] = 5;
+        }
+
+        if ($this->notificationPreference !== null) {
+            $steps[] = 6;
+        }
+
+        if ($this->privacyConsent !== null) {
+            $steps[] = 7;
+        }
+
+        if ($this->profileCompletion !== null) {
+            $steps[] = 8;
+        }
+
+        return $steps;
+    }
+
+    /**
      * @return array<string, string>
      */
     protected function casts(): array

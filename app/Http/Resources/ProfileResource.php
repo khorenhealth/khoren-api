@@ -43,6 +43,7 @@ class ProfileResource extends JsonResource
             'notifications' => NotificationPreferenceResource::make($this->patientProfile?->notificationPreference)->resolve(),
             'privacy' => PrivacyConsentResource::make($this->patientProfile?->privacyConsent)->resolve(),
             'completion' => ProfileCompletionResource::make($this->patientProfile?->profileCompletion)->resolve(),
+            'completed_steps' => $this->patientProfile?->completedSteps() ?? [],
         ];
     }
 }

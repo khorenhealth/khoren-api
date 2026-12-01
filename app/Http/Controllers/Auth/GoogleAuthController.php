@@ -35,12 +35,12 @@ class GoogleAuthController extends Controller
      */
     #[Endpoint(
         title: 'Google OAuth callback',
-        description: 'Google redirects here after consent. Creates or links a user, then returns a Sanctum personal access token.',
+        description: 'Google redirects here after consent. Creates or links a user, then returns a Sanctum personal access token. completed_steps lists saved onboarding steps, such as [1, 2, 5]. The list is empty before personal information is saved.',
     )]
     #[Response(
         200,
         description: 'Authenticated. Store the token and send it as `Authorization: Bearer {token}`.',
-        type: 'array{token: string, user: App\Http\Resources\UserResource}',
+        type: 'array{token: string, user: App\Http\Resources\UserResource, completed_steps: list<int>}',
         examples: [
             [
                 'token' => '1|plainTextSanctumToken',
@@ -50,6 +50,7 @@ class GoogleAuthController extends Controller
                     'email' => 'ada@example.com',
                     'email_verified_at' => '2026-11-17T12:00:00.000000Z',
                 ],
+                'completed_steps' => [],
             ],
         ],
     )]
@@ -105,9 +106,12 @@ class GoogleAuthController extends Controller
             ], 409);
         }
 
+        $user->loadPatientProfile();
+
         return response()->json([
             'token' => $user->createToken('google')->plainTextToken,
             'user' => UserResource::make($user),
+            'completed_steps' => $user->patientProfile?->completedSteps() ?? [],
         ]);
     }
 

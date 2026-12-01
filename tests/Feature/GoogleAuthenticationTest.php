@@ -27,7 +27,9 @@ test('the google callback creates a user and returns an api token', function () 
     $response->assertOk()
         ->assertJsonPath('user.email', 'ada@example.com')
         ->assertJsonPath('user.name', 'Ada Lovelace')
-        ->assertJsonStructure(['token', 'user' => ['id', 'name', 'email', 'email_verified_at']]);
+        ->assertJsonPath('completed_steps', [])
+        ->assertJsonMissingPath('profile')
+        ->assertJsonStructure(['token', 'user' => ['id', 'name', 'email', 'email_verified_at'], 'completed_steps']);
 
     $user = User::query()->where('email', 'ada@example.com')->first();
 

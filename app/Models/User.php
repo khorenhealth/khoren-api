@@ -43,6 +43,25 @@ class User extends Authenticatable
         return $this->hasOne(PatientProfile::class);
     }
 
+    /**
+     * Load the patient profile and every onboarding step.
+     */
+    public function loadPatientProfile(): self
+    {
+        $this->load([
+            'patientProfile.homeVisit',
+            'patientProfile.medicalInformation',
+            'patientProfile.medications',
+            'patientProfile.supportingRecords',
+            'patientProfile.emergencyContact',
+            'patientProfile.notificationPreference',
+            'patientProfile.privacyConsent',
+            'patientProfile.profileCompletion',
+        ]);
+
+        return $this;
+    }
+
     public function hasVerifiedEmail(): bool
     {
         return $this->email_verified_at !== null;

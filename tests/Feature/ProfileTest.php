@@ -68,7 +68,8 @@ test('profile show returns empty personal information before it is saved', funct
         ->assertJsonPath('data.privacy.anonymised_data_sharing', false)
         ->assertJsonPath('data.completion.accuracy_confirmed', false)
         ->assertJsonPath('data.completion.accuracy_confirmed_at', null)
-        ->assertJsonPath('data.completion.setup_completed_at', null);
+        ->assertJsonPath('data.completion.setup_completed_at', null)
+        ->assertJsonPath('data.completed_steps', []);
 });
 
 test('profile show returns the saved personal information', function () {
@@ -94,7 +95,8 @@ test('profile show returns the saved personal information', function () {
         ->assertJsonPath('data.date_of_birth', '1990-08-14')
         ->assertJsonPath('data.gender', 'female')
         ->assertJsonPath('data.phone', '+2348012345678')
-        ->assertJsonPath('data.photo_url', null);
+        ->assertJsonPath('data.photo_url', null)
+        ->assertJsonPath('data.completed_steps', [1]);
 });
 
 test('profile update returns 401 when no token is provided', function () {

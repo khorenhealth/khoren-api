@@ -23,24 +23,14 @@ class ProfileController extends Controller
      */
     #[Endpoint(
         title: 'Show profile',
-        description: 'Requires a Sanctum Bearer token for a verified account. Personal information, the home visit address, medical information, and the emergency contact are null until each step is saved. Medications and supporting records are empty lists until the patient adds them. Notification preferences use the form defaults until saved: care updates on, email, SMS, and in-app on, and promotions off. Privacy choices default to care consent off and anonymised data sharing off. Setup is incomplete until the accuracy confirmation is accepted. Email is the sign-in address and is read-only.',
+        description: 'Requires a Sanctum Bearer token for a verified account. Personal information, the home visit address, medical information, and the emergency contact are null until each step is saved. Medications and supporting records are empty lists until the patient adds them. Notification preferences use the form defaults until saved: care updates on, email, SMS, and in-app on, and promotions off. Privacy choices default to care consent off and anonymised data sharing off. Setup is incomplete until the accuracy confirmation is accepted. completed_steps lists the saved step numbers, such as [1, 2, 5]. Numbers that are missing have not been saved. The list is empty before personal information is saved. An empty medication list does not count as step 4. Email is the sign-in address and is read-only.',
     )]
     #[Response(200, description: 'The patient profile, or empty personal-information fields when step 1 has not been saved.')]
     #[Response(401, description: 'Missing or invalid token.')]
     #[Response(403, description: 'The email address is not verified.')]
     public function show(Request $request): ProfileResource
     {
-        $user = $this->verifiedUser($request);
-        $user->load([
-            'patientProfile.homeVisit',
-            'patientProfile.medicalInformation',
-            'patientProfile.medications',
-            'patientProfile.supportingRecords',
-            'patientProfile.emergencyContact',
-            'patientProfile.notificationPreference',
-            'patientProfile.privacyConsent',
-            'patientProfile.profileCompletion',
-        ]);
+        $user = $this->verifiedUser($request)->loadPatientProfile();
 
         return ProfileResource::make($user)->withProfile($user->patientProfile);
     }

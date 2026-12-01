@@ -24,12 +24,12 @@ class AuthenticatedSessionController extends Controller
      */
     #[Endpoint(
         title: 'Sign in',
-        description: 'Authenticates with email and password, then returns a Sanctum personal access token.',
+        description: 'Authenticates with email and password, then returns a Sanctum personal access token. completed_steps lists saved onboarding steps, such as [1, 2, 5]. Missing numbers have not been saved. The list is empty before personal information is saved.',
     )]
     #[Response(
         200,
         description: 'Authenticated. Store the token and send it as `Authorization: Bearer {token}`.',
-        type: 'array{token: string, user: App\Http\Resources\UserResource}',
+        type: 'array{token: string, user: App\Http\Resources\UserResource, completed_steps: list<int>}',
     )]
     #[Response(403, description: 'The password is correct, but the email address is not verified.')]
     #[Response(422, description: 'Invalid credentials or validation failed.')]
@@ -50,9 +50,12 @@ class AuthenticatedSessionController extends Controller
             ], 403);
         }
 
+        $user->loadPatientProfile();
+
         return response()->json([
             'token' => $user->createToken('auth')->plainTextToken,
             'user' => UserResource::make($user),
+            'completed_steps' => $user->patientProfile?->completedSteps() ?? [],
         ]);
     }
 
