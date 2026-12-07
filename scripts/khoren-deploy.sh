@@ -82,4 +82,5 @@ php artisan view:cache || true
 chown -R apache:apache "$APP_DIR"
 systemctl reload php-fpm || systemctl reload php8.3-fpm || systemctl reload php8.4-fpm || systemctl reload php8.5-fpm || true
 systemctl reload nginx || true
+install -m 755 "$APP_DIR/scripts/khoren-deploy.sh" /usr/local/bin/khoren-deploy.sh
 echo "DEPLOY_OK $STAMP"

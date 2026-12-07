@@ -39,7 +39,7 @@ class SupportingRecordController extends Controller
         $user = $this->verifiedUser($request);
         $profile = $user->patientProfile;
 
-        if (! $profile instanceof PatientProfile) {
+        if (! $profile instanceof PatientProfile || ! $profile->hasPersonalInformation()) {
             throw ValidationException::withMessages([
                 'file' => 'Save your personal information before uploading a supporting record.',
             ]);

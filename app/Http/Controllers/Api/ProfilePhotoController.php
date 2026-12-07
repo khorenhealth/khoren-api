@@ -26,22 +26,20 @@ class ProfilePhotoController extends Controller
      */
     #[Endpoint(
         title: 'Upload profile photo',
-        description: 'Requires a Sanctum Bearer token for a verified account. Personal information must already be saved. Send multipart/form-data with a JPG or PNG up to 5 MB in the photo field.',
+        description: 'Requires a Sanctum Bearer token for a verified account. Send multipart/form-data with a JPG or PNG up to 5 MB in the photo field. The photo can be saved before personal information.',
     )]
     #[Response(201, description: 'Photo saved for the first time.')]
     #[Response(200, description: 'Photo replaced.')]
     #[Response(401, description: 'Missing or invalid token.')]
     #[Response(403, description: 'The email address is not verified.')]
-    #[Response(422, description: 'The file is missing, is not a JPG or PNG, is larger than 5 MB, or personal information has not been saved.')]
+    #[Response(422, description: 'The file is missing, is not a JPG or PNG, or is larger than 5 MB.')]
     public function store(UploadProfilePhotoRequest $request): JsonResponse
     {
         $user = $this->verifiedUser($request);
-        $profile = $user->patientProfile;
+        $profile = $user->patientProfile ?? new PatientProfile;
 
-        if (! $profile instanceof PatientProfile) {
-            throw ValidationException::withMessages([
-                'photo' => 'Save your personal information before uploading a photo.',
-            ]);
+        if (! $profile->exists) {
+            $profile->user()->associate($user);
         }
 
         $file = $request->file('photo');

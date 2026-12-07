@@ -39,6 +39,28 @@ test('home visit address update returns 422 when personal information has not be
     expect(HomeVisitAddress::query()->count())->toBe(0);
 });
 
+test('home visit address update returns 422 when only a profile photo has been saved', function () {
+    $user = User::factory()->create();
+    PatientProfile::factory()->create([
+        'user_id' => $user->id,
+        'first_name' => null,
+        'last_name' => null,
+        'date_of_birth' => null,
+        'gender' => null,
+        'phone' => null,
+        'photo_path' => 'profile-photos/avatar.jpg',
+    ]);
+
+    $this->withToken($user->createToken('auth')->plainTextToken)
+        ->putJson('/api/profile/home-visit', homeVisitAddress())
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors([
+            'street_address' => 'Save your personal information before adding a home visit address.',
+        ]);
+
+    expect(HomeVisitAddress::query()->count())->toBe(0);
+});
+
 test('home visit address update returns 422 when required fields are blank', function () {
     $user = User::factory()->create();
     PatientProfile::factory()->create(['user_id' => $user->id]);

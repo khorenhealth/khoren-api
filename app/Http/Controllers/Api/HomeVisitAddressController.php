@@ -36,7 +36,7 @@ class HomeVisitAddressController extends Controller
         $user = $this->verifiedUser($request);
         $profile = $user->patientProfile;
 
-        if (! $profile instanceof PatientProfile) {
+        if (! $profile instanceof PatientProfile || ! $profile->hasPersonalInformation()) {
             throw ValidationException::withMessages([
                 'street_address' => 'Save your personal information before adding a home visit address.',
             ]);

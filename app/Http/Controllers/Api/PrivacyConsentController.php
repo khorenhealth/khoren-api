@@ -36,7 +36,7 @@ class PrivacyConsentController extends Controller
         $user = $this->verifiedUser($request);
         $profile = $user->patientProfile;
 
-        if (! $profile instanceof PatientProfile) {
+        if (! $profile instanceof PatientProfile || ! $profile->hasPersonalInformation()) {
             throw ValidationException::withMessages([
                 'care_consent' => 'Save your personal information before saving privacy choices.',
             ]);

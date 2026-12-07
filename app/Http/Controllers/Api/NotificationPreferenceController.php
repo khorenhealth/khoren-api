@@ -36,7 +36,7 @@ class NotificationPreferenceController extends Controller
         $user = $this->verifiedUser($request);
         $profile = $user->patientProfile;
 
-        if (! $profile instanceof PatientProfile) {
+        if (! $profile instanceof PatientProfile || ! $profile->hasPersonalInformation()) {
             throw ValidationException::withMessages([
                 'visit_reminders' => 'Save your personal information before choosing notification preferences.',
             ]);

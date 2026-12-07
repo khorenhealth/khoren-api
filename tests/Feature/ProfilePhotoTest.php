@@ -23,21 +23,26 @@ test('profile photo upload returns 403 when the email is not verified', function
         ->assertJsonPath('message', 'Email address is not verified.');
 });
 
-test('profile photo upload returns 422 when personal information has not been saved', function () {
+test('profile photo upload stores a photo before personal information is saved', function () {
     Storage::fake('public');
 
     $user = User::factory()->create();
 
-    $this->withToken($user->createToken('auth')->plainTextToken)
+    $response = $this->withToken($user->createToken('auth')->plainTextToken)
         ->post('/api/profile/photo', [
             'photo' => UploadedFile::fake()->image('avatar.png'),
-        ])
-        ->assertUnprocessable()
-        ->assertJsonValidationErrors([
-            'photo' => 'Save your personal information before uploading a photo.',
         ]);
 
-    Storage::disk('public')->assertDirectoryEmpty('profile-photos');
+    $profile = $user->fresh()->patientProfile;
+
+    $response->assertCreated()
+        ->assertJsonPath('data.first_name', null)
+        ->assertJsonPath('data.photo_url', Storage::disk('public')->url($profile->photo_path))
+        ->assertJsonPath('data.completed_steps', []);
+
+    expect($profile->first_name)->toBeNull()
+        ->and($profile->hasPersonalInformation())->toBeFalse();
+    Storage::disk('public')->assertExists($profile->photo_path);
 });
 
 test('profile photo upload returns 422 when the photo is missing', function () {

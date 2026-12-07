@@ -36,7 +36,7 @@ class MedicalInformationController extends Controller
         $user = $this->verifiedUser($request);
         $profile = $user->patientProfile;
 
-        if (! $profile instanceof PatientProfile) {
+        if (! $profile instanceof PatientProfile || ! $profile->hasPersonalInformation()) {
             throw ValidationException::withMessages([
                 'primary_condition' => 'Save your personal information before adding medical information.',
             ]);

@@ -36,7 +36,7 @@ class EmergencyContactController extends Controller
         $user = $this->verifiedUser($request);
         $profile = $user->patientProfile;
 
-        if (! $profile instanceof PatientProfile) {
+        if (! $profile instanceof PatientProfile || ! $profile->hasPersonalInformation()) {
             throw ValidationException::withMessages([
                 'full_name' => 'Save your personal information before adding an emergency contact.',
             ]);

@@ -108,15 +108,28 @@ class PatientProfile extends Model
         return Storage::disk(self::PHOTO_DISK)->url($this->photo_path);
     }
 
+    public function hasPersonalInformation(): bool
+    {
+        return is_string($this->first_name) && $this->first_name !== ''
+            && is_string($this->last_name) && $this->last_name !== ''
+            && $this->date_of_birth !== null
+            && $this->gender !== null
+            && is_string($this->phone) && $this->phone !== '';
+    }
+
     /**
      * Onboarding steps that have a saved record, in order.
      *
-     * Missing numbers have not been saved. Step 4 counts only when at least one medicine is saved.
+     * A photo can be saved before personal information. Step 1 counts only when that information is saved. Step 4 counts only when at least one medicine is saved.
      *
      * @return list<int>
      */
     public function completedSteps(): array
     {
+        if (! $this->hasPersonalInformation()) {
+            return [];
+        }
+
         $steps = [1];
 
         if ($this->homeVisit !== null) {
