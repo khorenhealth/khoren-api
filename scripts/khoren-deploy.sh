@@ -21,6 +21,7 @@ fi
 mkdir -p "$APP_DIR"
 rsync -a --delete \
   --exclude='.env' \
+  --exclude='storage/app' \
   --exclude='storage/logs/*' \
   --exclude='storage/framework/cache/*' \
   --exclude='storage/framework/sessions/*' \
@@ -78,6 +79,7 @@ php artisan migrate --force
 php artisan route:clear
 php artisan view:clear
 php artisan config:cache
+php artisan storage:link
 php artisan view:cache || true
 chown -R apache:apache "$APP_DIR"
 systemctl reload php-fpm || systemctl reload php8.3-fpm || systemctl reload php8.4-fpm || systemctl reload php8.5-fpm || true

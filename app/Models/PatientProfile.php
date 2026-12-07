@@ -105,7 +105,9 @@ class PatientProfile extends Model
             return null;
         }
 
-        return Storage::disk(self::PHOTO_DISK)->url($this->photo_path);
+        $url = Storage::disk(self::PHOTO_DISK)->url($this->photo_path);
+
+        return preg_replace('#(?<!:)/{2,}#', '/', $url) ?? $url;
     }
 
     public function hasPersonalInformation(): bool

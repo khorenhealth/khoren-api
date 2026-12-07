@@ -8,6 +8,17 @@ use Illuminate\Support\Facades\Storage;
 
 uses(RefreshDatabase::class);
 
+test('profile photo url collapses extra slashes from the storage base url', function () {
+    config(['filesystems.disks.public.url' => 'https://api.trykhoren.com//storage']);
+    Storage::forgetDisk('public');
+
+    $profile = new PatientProfile([
+        'photo_path' => 'profile-photos/avatar.jpg',
+    ]);
+
+    expect($profile->photoUrl())->toBe('https://api.trykhoren.com/storage/profile-photos/avatar.jpg');
+});
+
 test('profile photo upload returns 401 when no token is provided', function () {
     $this->postJson('/api/profile/photo')->assertUnauthorized();
 });
