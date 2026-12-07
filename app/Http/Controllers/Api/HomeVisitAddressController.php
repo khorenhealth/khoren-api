@@ -24,7 +24,7 @@ class HomeVisitAddressController extends Controller
      */
     #[Endpoint(
         title: 'Update home visit address',
-        description: 'Saves step 2 (home visit address). Requires a Sanctum Bearer token for a verified account, and personal information must already be saved. Country is required. When the country is Nigeria, state and local government area must be a supported location. Other countries accept a state and local government area as text. Landmark and access directions are optional. Saving an address does not create an appointment.',
+        description: 'Saves step 2 (home visit address). Requires a Sanctum Bearer token for a verified account, and personal information must already be saved. Country, state, and local government area are required text. Any location is accepted. Landmark and access directions are optional. Saving an address does not create an appointment.',
     )]
     #[Response(201, description: 'Home visit address saved for the first time.')]
     #[Response(200, description: 'Home visit address replaced.')]

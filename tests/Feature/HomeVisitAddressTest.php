@@ -172,38 +172,21 @@ test('home visit address update stores the canonical state and local government 
         ->and($profile->fresh()->homeVisit->local_government_area)->toBe('Eti-Osa');
 });
 
-test('home visit address update returns 422 when the state is not supported', function () {
+test('home visit address update stores any Nigerian state and local government area', function () {
     $user = User::factory()->create();
-    PatientProfile::factory()->create(['user_id' => $user->id]);
+    $profile = PatientProfile::factory()->create(['user_id' => $user->id]);
 
     $this->withToken($user->createToken('auth')->plainTextToken)
         ->putJson('/api/profile/home-visit', homeVisitAddress([
-            'state' => 'Oyo',
-            'local_government_area' => 'Ibadan North',
+            'state' => 'Kaduna',
+            'local_government_area' => 'Kaduna North',
         ]))
-        ->assertUnprocessable()
-        ->assertJsonValidationErrors([
-            'state' => 'Home visits are currently available in supported Nigerian locations.',
-        ])
-        ->assertJsonMissingValidationErrors(['local_government_area']);
+        ->assertCreated()
+        ->assertJsonPath('data.state', 'Kaduna')
+        ->assertJsonPath('data.local_government_area', 'Kaduna North');
 
-    expect(HomeVisitAddress::query()->count())->toBe(0);
-});
-
-test('home visit address update returns 422 when the local government area is outside the state', function () {
-    $user = User::factory()->create();
-    PatientProfile::factory()->create(['user_id' => $user->id]);
-
-    $this->withToken($user->createToken('auth')->plainTextToken)
-        ->putJson('/api/profile/home-visit', homeVisitAddress([
-            'local_government_area' => 'Ibadan North',
-        ]))
-        ->assertUnprocessable()
-        ->assertJsonValidationErrors([
-            'local_government_area' => 'Choose a local government area in the selected state.',
-        ]);
-
-    expect(HomeVisitAddress::query()->count())->toBe(0);
+    expect($profile->fresh()->homeVisit->state)->toBe('Kaduna')
+        ->and($profile->fresh()->homeVisit->local_government_area)->toBe('Kaduna North');
 });
 
 test('home visit address update stores a country outside Nigeria', function () {

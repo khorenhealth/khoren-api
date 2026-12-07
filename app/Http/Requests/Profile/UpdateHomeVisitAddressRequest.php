@@ -6,7 +6,6 @@ use App\Models\User;
 use App\Support\HomeVisitLocations;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Foundation\Http\FormRequest;
-use Illuminate\Validation\Rule;
 
 class UpdateHomeVisitAddressRequest extends FormRequest
 {
@@ -75,26 +74,10 @@ class UpdateHomeVisitAddressRequest extends FormRequest
      */
     public function rules(): array
     {
-        $country = $this->input('country');
-        $countryIsNigeria = is_string($country) && strcasecmp($country, HomeVisitLocations::COUNTRY) === 0;
-        $state = $this->input('state');
-        $stateIsSupported = $countryIsNigeria
-            && is_string($state)
-            && HomeVisitLocations::canonicalState($state) !== null;
-
-        $stateRules = ['bail', 'required', 'string', 'max:255'];
-        $areaRules = ['bail', 'required', 'string', 'max:255'];
-
-        if ($countryIsNigeria) {
-            $stateRules[] = Rule::in(array_keys(HomeVisitLocations::supported()));
-            $areaRules[] = Rule::excludeIf(! $stateIsSupported);
-            $areaRules[] = Rule::in($stateIsSupported ? HomeVisitLocations::supported()[$state] : []);
-        }
-
         return [
             'street_address' => ['bail', 'required', 'string', 'max:255'],
-            'state' => $stateRules,
-            'local_government_area' => $areaRules,
+            'state' => ['bail', 'required', 'string', 'max:255'],
+            'local_government_area' => ['bail', 'required', 'string', 'max:255'],
             'country' => ['bail', 'required', 'string', 'max:100'],
             'landmark' => ['nullable', 'string', 'max:255'],
             'access_directions' => ['nullable', 'string', 'max:1000'],
@@ -113,9 +96,8 @@ class UpdateHomeVisitAddressRequest extends FormRequest
             'country.max' => 'Country must be 100 characters or fewer.',
             'state.required' => 'State is required.',
             'state.max' => 'State must be 255 characters or fewer.',
-            'state.in' => 'Home visits are currently available in supported Nigerian locations.',
             'local_government_area.required' => 'Local government area is required.',
-            'local_government_area.in' => 'Choose a local government area in the selected state.',
+            'local_government_area.max' => 'Local government area must be 255 characters or fewer.',
             'landmark.max' => 'Landmark must be 255 characters or fewer.',
             'access_directions.max' => 'Access and accessibility directions must be 1000 characters or fewer.',
         ];
