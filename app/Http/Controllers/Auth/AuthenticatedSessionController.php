@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Auth;
 
+use App\Enums\UserType;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Auth\LoginRequest;
 use App\Http\Resources\UserResource;
@@ -24,14 +25,14 @@ class AuthenticatedSessionController extends Controller
      */
     #[Endpoint(
         title: 'Sign in',
-        description: 'Authenticates with email and password, then returns a Sanctum personal access token. completed_steps lists saved onboarding steps, such as [1, 2, 5]. Missing numbers have not been saved. The list is empty before personal information is saved.',
+        description: 'Authenticates a patient with email and password, then returns a Sanctum personal access token. completed_steps lists saved onboarding steps, such as [1, 2, 5]. Missing numbers have not been saved. The list is empty before personal information is saved. A provider account is rejected.',
     )]
     #[Response(
         200,
         description: 'Authenticated. Store the token and send it as `Authorization: Bearer {token}`.',
         type: 'array{token: string, user: App\Http\Resources\UserResource, completed_steps: list<int>}',
     )]
-    #[Response(403, description: 'The password is correct, but the email address is not verified.')]
+    #[Response(403, description: 'The password is correct, but the email address is not verified, or the account is a provider.')]
     #[Response(422, description: 'Invalid credentials or validation failed.')]
     public function store(LoginRequest $request): JsonResponse
     {
@@ -43,6 +44,14 @@ class AuthenticatedSessionController extends Controller
             ]);
         }
 
+        $accountType = UserType::tryFrom((string) $request->route('account_type')) ?? UserType::Patient;
+
+        if ($user->type !== $accountType) {
+            return response()->json([
+                'message' => 'This account cannot sign in to this app.',
+            ], 403);
+        }
+
         if ($user->email_verified_at === null) {
             return response()->json([
                 'message' => 'Email address is not verified.',
@@ -50,12 +59,16 @@ class AuthenticatedSessionController extends Controller
             ], 403);
         }
 
-        $user->loadPatientProfile();
+        if ($user->type === UserType::Patient) {
+            $user->loadPatientProfile();
+        }
 
         return response()->json([
             'token' => $user->createToken('auth')->plainTextToken,
             'user' => UserResource::make($user),
-            'completed_steps' => $user->patientProfile?->completedSteps() ?? [],
+            'completed_steps' => $user->type === UserType::Patient
+                ? $user->patientProfile?->completedSteps() ?? []
+                : [],
         ]);
     }
 

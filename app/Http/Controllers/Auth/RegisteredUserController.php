@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Auth;
 
+use App\Enums\UserType;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Auth\RegisterRequest;
 use App\Models\User;
@@ -20,7 +21,7 @@ class RegisteredUserController extends Controller
      */
     #[Endpoint(
         title: 'Sign up',
-        description: 'Registers with email and password and emails a 6-digit verification code. Password must be at least 8 characters and include uppercase, lowercase, a number, and a special character. `terms` must be accepted. No API token is returned until the code is verified.',
+        description: 'Registers a patient with email and password and emails a 6-digit verification code. Password must be at least 8 characters and include uppercase, lowercase, a number, and a special character. `terms` must be accepted. No API token is returned until the code is verified. A provider account cannot be created here.',
     )]
     #[Response(
         201,
@@ -45,11 +46,14 @@ class RegisteredUserController extends Controller
             $name = is_string($local) && $local !== '' ? $local : 'User';
         }
 
-        $user = DB::transaction(function () use ($request, $codes, $email, $name): User {
+        $type = UserType::tryFrom((string) $request->route('account_type')) ?? UserType::Patient;
+
+        $user = DB::transaction(function () use ($request, $codes, $email, $name, $type): User {
             $user = User::query()->create([
                 'name' => $name,
                 'email' => $email,
                 'password' => $request->string('password')->toString(),
+                'type' => $type,
             ]);
 
             $codes->send($user);

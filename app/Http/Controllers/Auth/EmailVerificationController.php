@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Enums\EmailVerificationStatus;
+use App\Enums\UserType;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Auth\ChangeUnverifiedEmailRequest;
 use App\Http\Requests\Auth\ResendEmailVerificationRequest;
@@ -14,6 +15,7 @@ use Dedoc\Scramble\Attributes\Endpoint;
 use Dedoc\Scramble\Attributes\Group;
 use Dedoc\Scramble\Attributes\Response;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\ValidationException;
@@ -40,7 +42,7 @@ class EmailVerificationController extends Controller
     #[Response(422, description: 'The code is missing, incorrect, expired, or no longer valid.')]
     public function verify(VerifyEmailCodeRequest $request): JsonResponse
     {
-        $user = $this->unverifiedUser($request->string('email')->toString());
+        $user = $this->unverifiedUser($request);
         $status = $user instanceof User
             ? $this->codes->verify($user, $request->string('code')->toString())
             : EmailVerificationStatus::Invalid;
@@ -72,7 +74,7 @@ class EmailVerificationController extends Controller
     #[Response(429, description: 'The resend countdown has not finished. `resend_available_at` is when the next code can be requested.')]
     public function resend(ResendEmailVerificationRequest $request): JsonResponse
     {
-        $user = $this->unverifiedUser($request->string('email')->toString());
+        $user = $this->unverifiedUser($request);
 
         if (! $user instanceof User) {
             return response()->json([
@@ -115,6 +117,12 @@ class EmailVerificationController extends Controller
             ]);
         }
 
+        if ($user->type !== $this->accountType($request)) {
+            return response()->json([
+                'message' => 'This account cannot sign in to this app.',
+            ], 403);
+        }
+
         if ($user->email_verified_at !== null) {
             throw ValidationException::withMessages([
                 'email' => ['Email address is already verified.'],
@@ -132,14 +140,19 @@ class EmailVerificationController extends Controller
         return response()->json($this->codes->pendingPayload($user));
     }
 
-    private function unverifiedUser(string $email): ?User
+    private function unverifiedUser(Request $request): ?User
     {
-        $user = User::query()->where('email', $email)->first();
+        $user = User::query()->where('email', $request->string('email')->toString())->first();
 
-        if (! $user instanceof User || $user->email_verified_at !== null) {
+        if (! $user instanceof User || $user->email_verified_at !== null || $user->type !== $this->accountType($request)) {
             return null;
         }
 
         return $user;
+    }
+
+    private function accountType(Request $request): UserType
+    {
+        return UserType::tryFrom((string) $request->route('account_type')) ?? UserType::Patient;
     }
 }

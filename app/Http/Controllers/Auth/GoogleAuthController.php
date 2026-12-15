@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Auth;
 
+use App\Enums\UserType;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\UserResource;
 use App\Models\User;
@@ -98,12 +99,26 @@ class GoogleAuthController extends Controller
             ], 401);
         }
 
+        $matched = User::query()->where('google_id', $googleId)->orWhere('email', $email)->first();
+
+        if ($matched instanceof User && $matched->type !== UserType::Patient) {
+            return response()->json([
+                'message' => 'This account cannot sign in to this app.',
+            ], 403);
+        }
+
         $user = $this->findOrCreateUser($googleUser, $googleId, $email);
 
         if (! $user instanceof User) {
             return response()->json([
                 'message' => 'An account with this email already exists.',
             ], 409);
+        }
+
+        if ($user->type !== UserType::Patient) {
+            return response()->json([
+                'message' => 'This account cannot sign in to this app.',
+            ], 403);
         }
 
         $user->loadPatientProfile();
@@ -129,7 +144,7 @@ class GoogleAuthController extends Controller
         $existing = User::query()->where('email', $email)->first();
 
         if ($existing instanceof User) {
-            if (! $this->emailIsVerified($googleUser)) {
+            if ($existing->type !== UserType::Patient || ! $this->emailIsVerified($googleUser)) {
                 return null;
             }
 
@@ -145,6 +160,7 @@ class GoogleAuthController extends Controller
             'google_id' => $googleId,
             'name' => $this->nameFromGoogle($googleUser, $email),
             'email' => $email,
+            'type' => UserType::Patient,
             'email_verified_at' => $this->emailIsVerified($googleUser) ? now() : null,
             'password' => null,
         ]);

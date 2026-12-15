@@ -18,21 +18,46 @@ use Illuminate\Support\Facades\Route;
 
 Route::middleware('throttle:10,1')->group(function () {
     Route::post('/sign-up', [RegisteredUserController::class, 'store'])
+        ->defaults('account_type', 'patient')
         ->name('api.sign-up');
 
     Route::post('/sign-in', [AuthenticatedSessionController::class, 'store'])
+        ->defaults('account_type', 'patient')
         ->name('api.sign-in');
+
+    Route::post('/provider/sign-up', [RegisteredUserController::class, 'store'])
+        ->defaults('account_type', 'provider')
+        ->name('api.provider.sign-up');
+
+    Route::post('/provider/sign-in', [AuthenticatedSessionController::class, 'store'])
+        ->defaults('account_type', 'provider')
+        ->name('api.provider.sign-in');
 });
 
 Route::middleware('throttle:email-verification')->group(function () {
     Route::post('/email/verify', [EmailVerificationController::class, 'verify'])
+        ->defaults('account_type', 'patient')
         ->name('api.email.verify');
 
     Route::post('/email/resend', [EmailVerificationController::class, 'resend'])
+        ->defaults('account_type', 'patient')
         ->name('api.email.resend');
 
     Route::post('/email/change', [EmailVerificationController::class, 'change'])
+        ->defaults('account_type', 'patient')
         ->name('api.email.change');
+
+    Route::post('/provider/email/verify', [EmailVerificationController::class, 'verify'])
+        ->defaults('account_type', 'provider')
+        ->name('api.provider.email.verify');
+
+    Route::post('/provider/email/resend', [EmailVerificationController::class, 'resend'])
+        ->defaults('account_type', 'provider')
+        ->name('api.provider.email.resend');
+
+    Route::post('/provider/email/change', [EmailVerificationController::class, 'change'])
+        ->defaults('account_type', 'provider')
+        ->name('api.provider.email.change');
 });
 
 Route::post('/logout', [AuthenticatedSessionController::class, 'destroy'])
@@ -42,7 +67,7 @@ Route::post('/logout', [AuthenticatedSessionController::class, 'destroy'])
 Route::get('/user', CurrentUserController::class)
     ->middleware('auth:sanctum');
 
-Route::middleware(['auth:sanctum', 'throttle:60,1'])->group(function () {
+Route::middleware(['auth:sanctum', 'account.type:patient', 'throttle:60,1'])->group(function () {
     Route::get('/profile', [ProfileController::class, 'show'])
         ->name('api.profile.show');
 
