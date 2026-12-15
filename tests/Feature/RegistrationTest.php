@@ -26,7 +26,7 @@ test('a guest can register with a valid email and password', function () {
         ->and($user->password)->not->toBeNull();
 });
 
-test('registration accepts an optional name', function () {
+test('registration ignores a client supplied name', function () {
     $this->postJson('/api/sign-up', [
         'name' => 'Ada Lovelace',
         'email' => 'ada@example.com',
@@ -36,7 +36,7 @@ test('registration accepts an optional name', function () {
     ])->assertCreated()
         ->assertJsonPath('email', 'ada@example.com');
 
-    expect(User::query()->where('email', 'ada@example.com')->value('name'))->toBe('Ada Lovelace');
+    expect(User::query()->where('email', 'ada@example.com')->value('name'))->toBe('ada');
 });
 
 test('registration ignores a client supplied verification timestamp', function () {

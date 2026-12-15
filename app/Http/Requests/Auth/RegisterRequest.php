@@ -28,7 +28,6 @@ class RegisterRequest extends FormRequest
                     ->symbols(),
             ],
             'terms' => ['accepted'],
-            'name' => ['sometimes', 'nullable', 'string', 'max:255'],
         ];
     }
 

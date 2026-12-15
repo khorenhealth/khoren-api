@@ -39,12 +39,8 @@ class RegisteredUserController extends Controller
     public function store(RegisterRequest $request, EmailVerificationService $codes): JsonResponse
     {
         $email = $request->string('email')->toString();
-        $name = $request->string('name')->toString();
-
-        if ($name === '') {
-            $local = strstr($email, '@', true);
-            $name = is_string($local) && $local !== '' ? $local : 'User';
-        }
+        $local = strstr($email, '@', true);
+        $name = is_string($local) && $local !== '' ? $local : 'User';
 
         $type = UserType::tryFrom((string) $request->route('account_type')) ?? UserType::Patient;
 
