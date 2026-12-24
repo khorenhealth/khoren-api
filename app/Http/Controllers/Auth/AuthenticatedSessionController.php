@@ -25,14 +25,14 @@ class AuthenticatedSessionController extends Controller
      */
     #[Endpoint(
         title: 'Sign in',
-        description: 'Authenticates a patient with email and password, then returns a Sanctum personal access token. completed_steps lists saved onboarding steps, such as [1, 2, 5]. Missing numbers have not been saved. The list is empty before personal information is saved. A provider account is rejected.',
+        description: 'Authenticates with email and password, then returns a Sanctum personal access token. completed_steps lists saved onboarding steps, such as [1, 2, 5]. Missing numbers have not been saved. The list is empty before personal information is saved. An account for the other app is rejected.',
     )]
     #[Response(
         200,
         description: 'Authenticated. Store the token and send it as `Authorization: Bearer {token}`.',
         type: 'array{token: string, user: App\Http\Resources\UserResource, completed_steps: list<int>}',
     )]
-    #[Response(403, description: 'The password is correct, but the email address is not verified, or the account is a provider.')]
+    #[Response(403, description: 'The password is correct, but the email address is not verified, or the account belongs to the other app.')]
     #[Response(422, description: 'Invalid credentials or validation failed.')]
     public function store(LoginRequest $request): JsonResponse
     {

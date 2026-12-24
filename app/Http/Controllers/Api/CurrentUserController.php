@@ -14,7 +14,7 @@ class CurrentUserController extends Controller
     /**
      * Return the authenticated user for the given Sanctum token.
      */
-    #[Endpoint(title: 'Current user', description: 'Requires a Sanctum Bearer token from Google authentication.')]
+    #[Endpoint(title: 'Current user', description: 'Requires a Sanctum Bearer token. Patients, providers, and admins all use this endpoint.')]
     public function __invoke(Request $request): UserResource
     {
         return UserResource::make($request->user());

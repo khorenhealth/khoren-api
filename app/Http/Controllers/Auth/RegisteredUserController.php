@@ -21,7 +21,7 @@ class RegisteredUserController extends Controller
      */
     #[Endpoint(
         title: 'Sign up',
-        description: 'Registers a patient with email and password and emails a 6-digit verification code. Password must be at least 8 characters and include uppercase, lowercase, a number, and a special character. `terms` must be accepted. No API token is returned until the code is verified. A provider account cannot be created here.',
+        description: 'Registers with email and password and emails a 6-digit verification code. Password must be at least 8 characters and include uppercase, lowercase, a number, and a special character. `terms` must be accepted. No API token is returned until the code is verified. Use the patient or provider route for the matching app. An account for the other app cannot be created here.',
     )]
     #[Response(
         201,

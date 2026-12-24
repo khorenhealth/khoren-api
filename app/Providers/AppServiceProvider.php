@@ -2,6 +2,8 @@
 
 namespace App\Providers;
 
+use App\Support\ApiDocumentationGroups;
+use Dedoc\Scramble\Scramble;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -27,6 +29,11 @@ class AppServiceProvider extends ServiceProvider
         // Scramble docs are local-only by default; allow them in production too.
         // Tighten later (auth, IP allowlist) if the OpenAPI UI should not be public.
         Gate::define('viewApiDocs', fn ($user = null): bool => true);
+
+        Scramble::configure()
+            ->withTags(ApiDocumentationGroups::tags())
+            ->withOperationTransformers(ApiDocumentationGroups::apply(...))
+            ->withDocumentTransformers(ApiDocumentationGroups::keepAudienceFolders(...));
 
         RateLimiter::for('email-verification', function (Request $request): Limit {
             return Limit::perMinute(10)->by(Str::transliterate(

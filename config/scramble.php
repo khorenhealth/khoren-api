@@ -64,18 +64,26 @@ Khoren API.
 
 ## Authentication
 
-**Email / password**
+Patient and provider accounts use the same request bodies on separate routes. A patient cannot sign in to the provider app, and a provider cannot sign in to the patient app.
+
+**Patient**
 
 - `POST /api/sign-up` — email, password, password_confirmation, terms (`true`)
 - `POST /api/sign-in` — email, password
-- `POST /api/logout` — Bearer token required
+- `POST /api/email/verify`, `/api/email/resend`, `/api/email/change`
 
-**Google**
+**Provider**
+
+- `POST /api/provider/sign-up` — email, password, password_confirmation, terms (`true`)
+- `POST /api/provider/sign-in` — email, password
+- `POST /api/provider/email/verify`, `/api/provider/email/resend`, `/api/provider/email/change`
+
+**Google** is patient-only.
 
 1. Open `GET /auth/google/redirect` in a browser (or webview).
 2. Complete Google sign-in; Google returns to `GET /auth/google/callback`.
 
-Store the returned Sanctum `token` and call protected routes with `Authorization: Bearer {token}`.
+`POST /api/logout` revokes the Bearer token for either app. Store the returned Sanctum `token` and call protected routes with `Authorization: Bearer {token}`.
 
 Auth sign-up/sign-in and Google routes are rate-limited to 10 requests per minute.
 
@@ -95,7 +103,7 @@ MD,
         'enabled' => env('SCRAMBLE_DEV_TOOLS', env('APP_DEBUG', false)),
     ],
 
-    'renderer' => 'elements',
+    'renderer' => 'scalar',
 
     'renderers' => [
         /*
