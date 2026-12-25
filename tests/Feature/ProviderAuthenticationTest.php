@@ -1,5 +1,6 @@
 <?php
 
+use App\Enums\ProviderStatus;
 use App\Enums\UserType;
 use App\Mail\EmailVerificationCode;
 use App\Models\User;
@@ -26,7 +27,8 @@ test('provider sign up creates a provider account', function () {
     $user = User::query()->where('email', 'care@example.com')->first();
 
     expect($user)->not->toBeNull()
-        ->and($user->type)->toBe(UserType::Provider);
+        ->and($user->type)->toBe(UserType::Provider)
+        ->and($user->status)->toBe(ProviderStatus::Pending);
 });
 
 test('patient sign up creates a patient account', function () {
@@ -75,8 +77,9 @@ test('a verified provider can sign in to the provider app', function () {
     ])->assertOk()
         ->assertJsonPath('user.id', $user->id)
         ->assertJsonPath('user.type', 'provider')
+        ->assertJsonPath('user.status', 'pending')
         ->assertJsonPath('completed_steps', [])
-        ->assertJsonStructure(['token', 'user' => ['id', 'type', 'name', 'email'], 'completed_steps']);
+        ->assertJsonStructure(['token', 'user' => ['id', 'type', 'status', 'name', 'email'], 'completed_steps']);
 });
 
 test('an account cannot sign in to the other app', function (string $type, string $ownRoute, string $otherRoute) {
@@ -102,6 +105,19 @@ test('an account cannot sign in to the other app', function (string $type, strin
     'patient' => ['patient', '/api/sign-in', '/api/provider/sign-in'],
     'provider' => ['provider', '/api/provider/sign-in', '/api/sign-in'],
 ]);
+
+test('a rejected provider can still sign in', function () {
+    $user = User::factory()->rejected()->create([
+        'email' => 'care@example.com',
+        'password' => Hash::make('Secret1!'),
+    ]);
+
+    $this->postJson('/api/provider/sign-in', [
+        'email' => 'care@example.com',
+        'password' => 'Secret1!',
+    ])->assertOk()
+        ->assertJsonPath('user.status', 'rejected');
+});
 
 test('a provider token cannot open the patient profile', function () {
     $provider = User::factory()->provider()->create();

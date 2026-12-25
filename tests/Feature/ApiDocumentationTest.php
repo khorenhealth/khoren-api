@@ -20,10 +20,13 @@ test('endpoints are grouped into patient and provider folders', function () {
             ApiDocumentationGroups::PROVIDER_USERS,
         ])
         ->and($groups['Admin']['tags'])->toBe([
+            ApiDocumentationGroups::ADMIN_AUTHS,
             ApiDocumentationGroups::ADMIN_USERS,
+            ApiDocumentationGroups::ADMIN_PROVIDERS,
         ])
         ->and(preg_replace('/\p{Cf}/u', '', ApiDocumentationGroups::PATIENT_AUTHS))->toBe('Auths')
         ->and(preg_replace('/\p{Cf}/u', '', ApiDocumentationGroups::PROVIDER_AUTHS))->toBe('Auths')
+        ->and(preg_replace('/\p{Cf}/u', '', ApiDocumentationGroups::ADMIN_AUTHS))->toBe('Auths')
         ->and($document['paths']['/api/sign-up']['post']['tags'])->toBe([ApiDocumentationGroups::PATIENT_AUTHS])
         ->and($document['paths']['/api/sign-in']['post']['tags'])->toBe([ApiDocumentationGroups::PATIENT_AUTHS])
         ->and($document['paths']['/api/email/verify']['post']['tags'])->toBe([ApiDocumentationGroups::PATIENT_AUTHS])
@@ -37,8 +40,12 @@ test('endpoints are grouped into patient and provider folders', function () {
         ->and($document['paths']['/api/provider/sign-up']['post']['tags'])->toBe([ApiDocumentationGroups::PROVIDER_AUTHS])
         ->and($document['paths']['/api/provider/sign-in']['post']['tags'])->toBe([ApiDocumentationGroups::PROVIDER_AUTHS])
         ->and($document['paths']['/api/provider/email/verify']['post']['tags'])->toBe([ApiDocumentationGroups::PROVIDER_AUTHS])
+        ->and($document['paths']['/api/admin/sign-in']['post']['tags'])->toBe([ApiDocumentationGroups::ADMIN_AUTHS])
+        ->and($document['paths']['/api/admin/providers']['get']['tags'])->toBe([ApiDocumentationGroups::ADMIN_PROVIDERS])
+        ->and($document['paths']['/api/admin/providers/{provider}/approve']['post']['tags'])->toBe([ApiDocumentationGroups::ADMIN_PROVIDERS])
         ->and($document['paths']['/api/logout']['post']['tags'])->toBe([
             ApiDocumentationGroups::PATIENT_AUTHS,
             ApiDocumentationGroups::PROVIDER_AUTHS,
+            ApiDocumentationGroups::ADMIN_AUTHS,
         ]);
 });

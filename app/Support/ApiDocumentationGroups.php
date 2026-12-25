@@ -33,9 +33,16 @@ class ApiDocumentationGroups
     public const ADMIN = 'Admin';
 
     /**
+     * Tag names have to be unique. The extra character is invisible, so this section still reads as Auths.
+     */
+    public const ADMIN_AUTHS = "Auths\u{200C}";
+
+    /**
      * Tag names have to be unique. The extra character is invisible, so this section still reads as Users.
      */
     public const ADMIN_USERS = "Users\u{200C}";
+
+    public const ADMIN_PROVIDERS = 'Providers';
 
     /**
      * @return list<Tag>
@@ -71,11 +78,31 @@ class ApiDocumentationGroups
         $providerUsers->setParent(self::PROVIDERS);
         $providerUsers->setAttribute('weight', 12);
 
+        $adminAuths = new Tag(self::ADMIN_AUTHS);
+        $adminAuths->setParent(self::ADMIN);
+        $adminAuths->setAttribute('weight', 13);
+
         $adminUsers = new Tag(self::ADMIN_USERS);
         $adminUsers->setParent(self::ADMIN);
-        $adminUsers->setAttribute('weight', 13);
+        $adminUsers->setAttribute('weight', 14);
 
-        return [$patients, $providers, $admin, $patientAuths, $profile, $users, $providerAuths, $providerUsers, $adminUsers];
+        $adminProviders = new Tag(self::ADMIN_PROVIDERS);
+        $adminProviders->setParent(self::ADMIN);
+        $adminProviders->setAttribute('weight', 15);
+
+        return [
+            $patients,
+            $providers,
+            $admin,
+            $patientAuths,
+            $profile,
+            $users,
+            $providerAuths,
+            $providerUsers,
+            $adminAuths,
+            $adminUsers,
+            $adminProviders,
+        ];
     }
 
     public static function apply(Operation $operation, RouteInfo $routeInfo): void
@@ -94,7 +121,9 @@ class ApiDocumentationGroups
             self::PROVIDER_AUTHS,
             self::PROVIDER_USERS,
             self::ADMIN,
+            self::ADMIN_AUTHS,
             self::ADMIN_USERS,
+            self::ADMIN_PROVIDERS,
         ];
 
         $openApi->tags = array_values(array_filter(
@@ -112,11 +141,19 @@ class ApiDocumentationGroups
         $accountType = $routeInfo->route->defaults['account_type'] ?? null;
 
         if ($uri === 'api/logout') {
-            return [self::PATIENT_AUTHS, self::PROVIDER_AUTHS];
+            return [self::PATIENT_AUTHS, self::PROVIDER_AUTHS, self::ADMIN_AUTHS];
         }
 
         if ($uri === 'api/user') {
             return [self::USERS, self::PROVIDER_USERS, self::ADMIN_USERS];
+        }
+
+        if ($accountType === 'admin' || str_starts_with($uri, 'api/admin/providers')) {
+            if (str_starts_with($uri, 'api/admin/providers')) {
+                return [self::ADMIN_PROVIDERS];
+            }
+
+            return [self::ADMIN_AUTHS];
         }
 
         if ($accountType === 'provider' || str_contains($uri, 'provider/')) {

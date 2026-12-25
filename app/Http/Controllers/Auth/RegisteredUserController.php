@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Auth;
 
+use App\Enums\ProviderStatus;
 use App\Enums\UserType;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Auth\RegisterRequest;
@@ -21,7 +22,7 @@ class RegisteredUserController extends Controller
      */
     #[Endpoint(
         title: 'Sign up',
-        description: 'Registers with email and password and emails a 6-digit verification code. Password must be at least 8 characters and include uppercase, lowercase, a number, and a special character. `terms` must be accepted. No API token is returned until the code is verified. Use the patient or provider route for the matching app. An account for the other app cannot be created here.',
+        description: 'Registers with email and password and emails a 6-digit verification code. Password must be at least 8 characters and include uppercase, lowercase, a number, and a special character. `terms` must be accepted. No API token is returned until the code is verified. Use the patient or provider route for the matching app. A new provider starts with status pending until an admin approves or rejects the account. An account for the other app cannot be created here.',
     )]
     #[Response(
         201,
@@ -50,6 +51,7 @@ class RegisteredUserController extends Controller
                 'email' => $email,
                 'password' => $request->string('password')->toString(),
                 'type' => $type,
+                'status' => $type === UserType::Provider ? ProviderStatus::Pending : null,
             ]);
 
             $codes->send($user);

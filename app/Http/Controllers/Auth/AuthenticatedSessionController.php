@@ -25,7 +25,7 @@ class AuthenticatedSessionController extends Controller
      */
     #[Endpoint(
         title: 'Sign in',
-        description: 'Authenticates with email and password, then returns a Sanctum personal access token. completed_steps lists saved onboarding steps, such as [1, 2, 5]. Missing numbers have not been saved. The list is empty before personal information is saved. An account for the other app is rejected.',
+        description: 'Authenticates with email and password, then returns a Sanctum personal access token. completed_steps lists saved onboarding steps, such as [1, 2, 5]. Missing numbers have not been saved. The list is empty before personal information is saved. A provider can sign in while status is pending, approved, or rejected. An account for the other app is rejected.',
     )]
     #[Response(
         200,

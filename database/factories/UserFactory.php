@@ -2,6 +2,7 @@
 
 namespace Database\Factories;
 
+use App\Enums\ProviderStatus;
 use App\Enums\UserType;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
@@ -30,6 +31,7 @@ class UserFactory extends Factory
             'name' => fake()->name(),
             'email' => fake()->unique()->safeEmail(),
             'type' => UserType::Patient,
+            'status' => null,
             'email_verified_at' => now(),
             'password' => static::$password ??= Hash::make('password'),
             'remember_token' => Str::random(10),
@@ -53,6 +55,38 @@ class UserFactory extends Factory
     {
         return $this->state(fn (array $attributes) => [
             'type' => UserType::Provider,
+            'status' => ProviderStatus::Pending,
+        ]);
+    }
+
+    /**
+     * Indicate that the provider has been approved by an admin.
+     */
+    public function approved(): static
+    {
+        return $this->provider()->state(fn (array $attributes) => [
+            'status' => ProviderStatus::Approved,
+        ]);
+    }
+
+    /**
+     * Indicate that the provider has been rejected by an admin.
+     */
+    public function rejected(): static
+    {
+        return $this->provider()->state(fn (array $attributes) => [
+            'status' => ProviderStatus::Rejected,
+        ]);
+    }
+
+    /**
+     * Indicate that the account belongs to an admin.
+     */
+    public function admin(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'type' => UserType::Admin,
+            'status' => null,
         ]);
     }
 }

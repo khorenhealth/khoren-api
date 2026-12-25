@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Api\Admin\ProviderController as AdminProviderController;
 use App\Http\Controllers\Api\CurrentUserController;
 use App\Http\Controllers\Api\EmergencyContactController;
 use App\Http\Controllers\Api\HomeVisitAddressController;
@@ -32,6 +33,10 @@ Route::middleware('throttle:10,1')->group(function () {
     Route::post('/provider/sign-in', [AuthenticatedSessionController::class, 'store'])
         ->defaults('account_type', 'provider')
         ->name('api.provider.sign-in');
+
+    Route::post('/admin/sign-in', [AuthenticatedSessionController::class, 'store'])
+        ->defaults('account_type', 'admin')
+        ->name('api.admin.sign-in');
 });
 
 Route::middleware('throttle:email-verification')->group(function () {
@@ -111,4 +116,18 @@ Route::middleware(['auth:sanctum', 'account.type:patient', 'throttle:60,1'])->gr
 
     Route::delete('/profile/photo', [ProfilePhotoController::class, 'destroy'])
         ->name('api.profile.photo.destroy');
+});
+
+Route::middleware(['auth:sanctum', 'account.type:admin', 'throttle:60,1'])->group(function () {
+    Route::get('/admin/providers', [AdminProviderController::class, 'index'])
+        ->name('api.admin.providers.index');
+
+    Route::get('/admin/providers/{provider}', [AdminProviderController::class, 'show'])
+        ->name('api.admin.providers.show');
+
+    Route::post('/admin/providers/{provider}/approve', [AdminProviderController::class, 'approve'])
+        ->name('api.admin.providers.approve');
+
+    Route::post('/admin/providers/{provider}/reject', [AdminProviderController::class, 'reject'])
+        ->name('api.admin.providers.reject');
 });
